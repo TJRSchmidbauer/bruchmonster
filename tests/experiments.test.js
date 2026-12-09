@@ -12,10 +12,10 @@ before(async () => {
 });
 
 const KINDS = ['platzieren', 'vergleichen', 'dazwischen', 'erweitern', 'kuerzen', 'addieren', 'bruchteil-vom-bruchteil',
-  'schaetzen', 'darstellen', 'subtrahieren', 'anteil-von-groesse', 'rezept', 'teilen-durch-nat', 'fehler-finden', 'regel-entdecken'];
+  'schaetzen', 'darstellen', 'subtrahieren', 'anteil-von-groesse', 'rezept', 'teilen-durch-nat', 'fehler-finden', 'regel-entdecken', 'einmaleins', 'teilbarkeit', 'ggt', 'kgv'];
 const click = (el) => el.dispatchEvent(new win.Event('click', { bubbles: true }));
 
-test('Experimente: alle 15 vorhanden, Frage hat genau eine richtige Option, Regel nicht leer', () => {
+test('Experimente: alle 19 vorhanden, Frage hat genau eine richtige Option, Regel nicht leer', () => {
   for (const k of KINDS) {
     const e = EXPERIMENTS[k];
     assert.ok(e, k);

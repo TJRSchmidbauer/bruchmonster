@@ -219,6 +219,144 @@ function gummis(mode, taken = 3) {
     'aria-label': mode === 0 ? '12 Gummibärchen' : mode === 1 ? '12 Gummibärchen in 4 Gruppen zu je 3' : `12 Gummibärchen in 4 Gruppen, ${taken} Gruppen genommen` }, kids);
 }
 
+
+// ---- Zahlen-Dojo: Zeichnungen -------------------------------------------------------------------
+const INK = '#1B1B3A';
+const GREEN = '#22A866';
+const RED = '#E0457B';
+
+// Punktefeld: rows x cols, die oberen `top` Zeilen orange, der Rest gruen.
+function dotGrid(rows, cols, top = rows, label) {
+  const gap = 38;
+  const kids = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      kids.push(h('circle', { cx: 20 + c * gap, cy: 20 + r * gap, r: 14, fill: r < top ? PUMPKIN : GREEN, stroke: INK, 'stroke-width': 3 }));
+    }
+  }
+  return h('svg', { class: 'drawing', viewBox: `0 0 ${cols * gap + 2} ${rows * gap + 2}`, role: 'img', focusable: 'false', 'aria-label': label }, kids);
+}
+
+// Punkte in Dreiergruppen (Teilbarkeit): `n` Punkte, volle Gruppen gruen umrahmt, Rest rot.
+function groupDots(n, size = 3) {
+  const kids = [];
+  const full = Math.floor(n / size);
+  const per = 4;
+  for (let i = 0; i < n; i++) {
+    const g = Math.floor(i / size);
+    const inGroup = i % size;
+    const gx = (g % per) * 84;
+    const gy = Math.floor(g / per) * 60;
+    kids.push(h('circle', { cx: 24 + gx + inGroup * 22, cy: 26 + gy, r: 9, fill: g < full ? PUMPKIN : RED, stroke: INK, 'stroke-width': 2.5 }));
+  }
+  for (let g = 0; g < full; g++) {
+    kids.push(h('rect', { x: 8 + (g % per) * 84, y: 10 + Math.floor(g / per) * 60, width: 66, height: 32, rx: 10, fill: 'none', stroke: INK, 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }));
+  }
+  const rows = Math.ceil((full + (n % size ? 1 : 0)) / per);
+  return h('svg', { class: 'drawing', viewBox: `0 0 340 ${rows * 60 + 8}`, role: 'img', focusable: 'false',
+    'aria-label': `${n} Punkte in Dreiergruppen: ${full} volle Gruppen${n % size ? `, ${n % size} übrig` : ', nichts übrig'}` }, kids);
+}
+
+// Baender (Laenge in cm) in Stuecke der Laenge `piece` geschnitten. Passt ein Stueck nicht mehr, ist der Rest rot.
+function bands(lengths, piece) {
+  const unit = 15;
+  const kids = [];
+  lengths.forEach((len, i) => {
+    const y = 10 + i * 56;
+    const pieces = Math.floor(len / piece);
+    for (let k = 0; k < pieces; k++) kids.push(h('rect', { x: 10 + k * piece * unit, y, width: piece * unit, height: 38, fill: i === 0 ? PUMPKIN : GREEN, stroke: INK, 'stroke-width': 3 }));
+    const rest = len - pieces * piece;
+    if (rest > 0) kids.push(h('rect', { x: 10 + pieces * piece * unit, y, width: rest * unit, height: 38, fill: RED, stroke: INK, 'stroke-width': 3 }));
+    kids.push(h('text', { x: 10 + len * unit + 6, y: y + 26, 'font-size': 16, 'font-weight': 700, fill: INK }, `${len} cm`));
+  });
+  const parts = lengths.map((l) => `${l} cm: ${Math.floor(l / piece)} Stücke${l % piece ? `, Rest ${l % piece} cm` : ''}`).join('; ');
+  return h('svg', { class: 'drawing', viewBox: `0 0 ${Math.max(...lengths) * unit + 90} ${lengths.length * 56 + 8}`, role: 'img', focusable: 'false',
+    'aria-label': `Bänder in Stücke zu ${piece} cm geschnitten. ${parts}` }, kids);
+}
+
+// Spruenge in a-er und b-er Schritten bis `max`; Treffer werden gross markiert.
+function jumps(a, b, max, show = 'both') {
+  const unit = 11;
+  const x = (v) => 14 + v * unit;
+  const kids = [h('line', { x1: x(0), y1: 78, x2: x(max), y2: 78, stroke: INK, 'stroke-width': 3 })];
+  for (let v = 0; v <= max; v += 1) {
+    kids.push(h('line', { x1: x(v), y1: 74, x2: x(v), y2: 82, stroke: INK, 'stroke-width': v % 5 === 0 ? 2.5 : 1.2 }));
+    if (v % 5 === 0) kids.push(h('text', { x: x(v), y: 100, 'text-anchor': 'middle', 'font-size': 13, fill: INK }, String(v)));
+  }
+  const hits = [];
+  for (let v = a; v <= max; v += a) if (show !== 'b') kids.push(h('circle', { cx: x(v), cy: 52, r: 8, fill: PUMPKIN, stroke: INK, 'stroke-width': 2.5 }));
+  for (let v = b; v <= max; v += b) if (show !== 'a') kids.push(h('circle', { cx: x(v), cy: 28, r: 8, fill: GREEN, stroke: INK, 'stroke-width': 2.5 }));
+  if (show === 'both') {
+    for (let v = 1; v <= max; v++) if (v % a === 0 && v % b === 0) { hits.push(v); kids.push(h('rect', { x: x(v) - 11, y: 14, width: 22, height: 54, rx: 8, fill: 'none', stroke: RED, 'stroke-width': 3.5 })); }
+  }
+  return h('svg', { class: 'drawing', viewBox: `0 0 ${x(max) + 14} 108`, role: 'img', focusable: 'false',
+    'aria-label': show === 'both' ? `Sprünge in ${a}er- und ${b}er-Schritten bis ${max}. Beide landen bei ${hits.join(' und ')}.` : `Sprünge in ${show === 'a' ? a : b}er-Schritten bis ${max}` }, kids);
+}
+
+const DOJO_EXPERIMENTS = {
+  einmaleins: {
+    title: 'Schwere Aufgaben zerlegen',
+    intro: 'Das Monster hat 6 Reihen mit je 7 Punkten. Die 5er-Reihe kennst du sicher. Zerleg die schwere Aufgabe in leichte Teile.',
+    build: stepper([
+      { text: '6 Reihen mit je 7 Punkten: 6 · 7. Das ist eine schwere Aufgabe.', btn: 'Zerlegen', node: () => dotGrid(6, 7, 6, '6 Reihen mit je 7 Punkten') },
+      { text: 'Fünf Reihen (orange) kennst du: 5 · 7 = 35. Dazu kommt noch eine grüne Reihe: 1 · 7 = 7.', btn: 'Zusammenzählen', node: () => dotGrid(6, 7, 5, '5 orange Reihen und 1 grüne Reihe mit je 7 Punkten') },
+      { text: '6 · 7 = 5 · 7 + 1 · 7 = 35 + 7 = 42. Zerlegen macht jede schwere Aufgabe leicht.', btn: 'Nochmal von vorn', node: () => dotGrid(6, 7, 5, '35 plus 7 gleich 42 Punkte') },
+    ]),
+    question: {
+      prompt: 'Du rechnest 7 · 8 mit Hilfe der 5er-Reihe. Wie zerlegst du?',
+      options: ['5 · 8 + 2 · 8', '5 · 8 + 7', '7 · 5 + 8'],
+      correct: 0,
+    },
+    rule: 'Schwere Einmaleins-Aufgaben zerlegst du in leichte: 7 · 8 = 5 · 8 + 2 · 8 = 40 + 16 = 56. Beim Malnehmen darfst du außerdem tauschen: 7 · 8 = 8 · 7. Die Umkehraufgabe ist das Teilen: 56 : 7 = 8.',
+  },
+  teilbarkeit: {
+    title: 'Geht es ohne Rest auf?',
+    intro: 'Das Monster legt Punkte in Dreiergruppen. Bleibt etwas übrig? Schau dir auch die Quersumme an, also alle Ziffern zusammengezählt.',
+    build: stepper([
+      { text: '12 Punkte: 4 volle Dreiergruppen, nichts übrig. Quersumme 1 + 2 = 3.', btn: 'Nächste Zahl', node: () => groupDots(12) },
+      { text: '15 Punkte: 5 volle Gruppen, nichts übrig. Quersumme 1 + 5 = 6.', btn: 'Nächste Zahl', node: () => groupDots(15) },
+      { text: '14 Punkte: 4 Gruppen, 2 bleiben übrig (rot). Quersumme 1 + 4 = 5. Die Quersumme ist nicht durch 3 teilbar. Merkst du was?', btn: 'Nochmal von vorn', node: () => groupDots(14) },
+    ]),
+    question: {
+      prompt: 'Die Quersumme von 48 ist 12. Ist 48 durch 3 teilbar?',
+      options: ['Ja, denn 12 ist durch 3 teilbar', 'Nein, denn 48 endet auf 8', 'Das kann man nur durch Teilen herausfinden'],
+      correct: 0,
+    },
+    rule: 'Durch 3 oder 9 teilbar: Die Quersumme muss durch 3 oder 9 teilbar sein. Durch 2, 5, 10 schaust du nur auf die letzte Ziffer, durch 4 auf die letzten zwei. Durch 6 teilbar heißt durch 2 und durch 3 teilbar. Eine Primzahl hat nur zwei Teiler: 1 und sich selbst.',
+  },
+  ggt: {
+    title: 'Das größte Stück, das in beide passt',
+    intro: 'Das Monster hat zwei Bänder, 12 cm und 18 cm. Es schneidet beide in gleich lange Stücke, ohne Rest. Wie groß darf ein Stück sein?',
+    build: stepper([
+      { text: 'Stücke zu 2 cm: Beide Bänder gehen ohne Rest auf. Es geht aber noch größer.', btn: '3 cm probieren', node: () => bands([12, 18], 2) },
+      { text: 'Stücke zu 3 cm: Beide gehen auf.', btn: '4 cm probieren', node: () => bands([12, 18], 3) },
+      { text: 'Stücke zu 4 cm: Das 12er-Band geht auf, beim 18er-Band bleibt ein roter Rest. Das gilt nicht.', btn: '6 cm probieren', node: () => bands([12, 18], 4) },
+      { text: 'Stücke zu 6 cm: Beide gehen auf, das ist das größte mögliche Stück. Der ggT von 12 und 18 ist 6.', btn: 'Nochmal von vorn', node: () => bands([12, 18], 6) },
+    ]),
+    question: {
+      prompt: 'Zwei Bänder, 12 cm und 20 cm. Wie lang ist das größte Stück, das in beide ohne Rest passt?',
+      options: ['2 cm', '4 cm', '5 cm'],
+      correct: 1,
+    },
+    rule: 'Der ggT ist der größte gemeinsame Teiler: die größte Zahl, die in beide Zahlen ohne Rest passt. Du brauchst ihn zum vollständigen Kürzen: 12/18 kürzt du mit dem ggT 6 zu 2/3.',
+  },
+  kgv: {
+    title: 'Wo landen beide gleichzeitig?',
+    intro: 'Zwei Hüpfer starten bei 0. Einer hüpft in 4er-Schritten, der andere in 6er-Schritten. Wann landen sie zum ersten Mal auf derselben Zahl?',
+    build: stepper([
+      { text: 'Der orange Hüpfer macht 4er-Schritte: 4, 8, 12, 16, 20, 24 …', btn: 'Zweiten Hüpfer dazu', node: () => jumps(4, 6, 36, 'a') },
+      { text: 'Der grüne Hüpfer macht 6er-Schritte: 6, 12, 18, 24, 30, 36 …', btn: 'Beide zusammen', node: () => jumps(4, 6, 36, 'b') },
+      { text: 'Zusammen: Sie landen zum ersten Mal bei 12 gemeinsam, danach bei 24 und 36. Das kgV von 4 und 6 ist 12.', btn: 'Nochmal von vorn', node: () => jumps(4, 6, 36, 'both') },
+    ]),
+    question: {
+      prompt: 'Ein Hüpfer macht 3er-Schritte, der andere 5er-Schritte. Wo landen beide zum ersten Mal gemeinsam?',
+      options: ['Bei 8', 'Bei 15', 'Bei 30'],
+      correct: 1,
+    },
+    rule: 'Das kgV ist das kleinste gemeinsame Vielfache: die kleinste Zahl, die in beiden Einmaleins-Reihen vorkommt. Du brauchst es als Hauptnenner, wenn du Brüche mit verschiedenen Nennern addierst: für 1/4 + 1/6 ist der Hauptnenner das kgV 12.',
+  },
+};
+
 export const EXPERIMENTS = {
   platzieren: {
     title: 'Teile die Strecke',
@@ -419,6 +557,8 @@ export const EXPERIMENTS = {
     rule: 'Regeln entdecken: Beispiele sammeln, Muster erkennen, Vermutung aufstellen, mit Bild oder Rechnung begründen. Hier: Beim Erweitern mit derselben Zahl (Zähler und Nenner) bleibt der Wert gleich.',
   },
 };
+
+Object.assign(EXPERIMENTS, DOJO_EXPERIMENTS);
 
 const WRONG = [
   'Knapp daneben, kein Drama. Die Regel unten erklärt es.',

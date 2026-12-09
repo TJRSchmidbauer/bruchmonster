@@ -19,6 +19,8 @@ export function renderRecht(root, params = {}) {
     h('p', null, 'Tobias Schmidbauer, Lilienstraße 32, 93173 Wenzenbach, info@schmidbauer.jetzt.'),
     h('h3', null, 'Die App selbst'),
     h('p', null, 'Bruchmonster läuft komplett in deinem Browser. Die App hat keine Anmeldung, keine Cookies, keine Statistik und sendet keine Daten an einen Server. Name, Münzen und Lernfortschritt werden nur im Speicher deines Browsers abgelegt. Sicherungsdatei und Spielstand-Code liegen nur bei dir. Bitte gib keinen echten Nachnamen ein, ein Spitzname reicht.'),
+    h('h3', null, 'Lernbericht und Lehrkraft-Ansicht'),
+    h('p', null, 'Auf Wunsch kann ein Kind einen Lernbericht als Textdatei speichern. Er enthält nur den Namen und die Übungsergebnisse je Aufgabenart, keine Münzen und kein Monster. Was damit geschieht, entscheidet die Person, die die Datei weitergibt, zum Beispiel über die Lernplattform der Schule. Die Lehrkraft-Ansicht liest solche Dateien nur im Browser der Lehrkraft und speichert oder sendet nichts.'),
     h('h3', null, 'Aufruf über GitHub Pages'),
     h('p', null, 'Diese Seite liegt auf GitHub und wird über GitHub Pages ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Verbindungsdaten, zum Beispiel deine IP-Adresse, Datum und Uhrzeit sowie Angaben zu Browser und aufgerufener Seite. Darauf habe ich keinen Einfluss und keinen Zugriff. Es gilt die allgemeine Datenschutzerklärung von GitHub: ',
       extLink(URLS.github, 'Allgemeine Datenschutzerklärung für GitHub'), '.'),

@@ -36,6 +36,7 @@ Die App will nicht nur Rechenwege abfragen, sondern das System hinter den Brüch
   - **Alltag und Rezepte:** Anteile von Größen, Rezepte umrechnen, Teilen durch natürliche Zahlen.
   - **Fehler-Detektiv:** den Fehler in einer Rechnung finden und Regeln selbst entdecken.
   - **Zahlen-Dojo:** kleines Einmaleins (bis zum Zehner-Einmaleins und geschicktem Rechnen), Teilbarkeitsregeln und Primzahlen, ggT und kgV (auch als Hauptnenner). Das Handwerkszeug, das Kürzen und Gleichnamigmachen brauchen. Antworten sind ganze Zahlen; ein Ergebnis wie 14/2 zählt nicht als 7.
+- **Fehler-Training.** Hakt es bei einer Aufgabenart (mindestens 3 Versuche, unter 60 % richtig), erscheint im Hub ein Knopf mit einer Runde aus genau diesen Arten. Das nutzt nur den lokal gespeicherten Lernstand.
 - **Ausprobieren zuerst.** Vor jeder neuen Aufgabenart steht ein kleines Experiment, erst danach kommt die Regel. „Kenn ich schon“ überspringt es.
 - **Längen statt Flächen.** Zahlenstrahl und Streifen sind die Hauptdarstellungen, weil sie die Zahlvorstellung stützen.
 - **Typische Fehlvorstellungen werden erkannt.** Wer „Zähler plus Zähler, Nenner plus Nenner“ rechnet, bekommt eine passende Gegenzeichnung statt nur „falsch“.
@@ -130,3 +131,13 @@ Mehr zu mir und meinem Umgang mit KI: **[schmidbauer.io](https://schmidbauer.io)
 [Creative Commons Namensnennung – Nicht kommerziell 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.de). Nutzen, Kopieren, Weitergeben und Verändern sind erlaubt, auch im Unterricht, aber nur mit Namensnennung und nicht kommerziell. Die Nennung (Name und Lizenz) steht auf der Startseite der App und muss bei Weitergabe erhalten bleiben. Den Volltext enthält die Datei [`LICENSE`](LICENSE).
 
 Die eingebetteten Schriften **Grandstander** und **Atkinson Hyperlegible** stehen unter der SIL Open Font License 1.1 und behalten ihre eigene Lizenz.
+
+
+## Für Lehrkräfte: Stärken und Schwächen der Klasse
+
+Im Fuß der Seite führt „Für Lehrkräfte“ zu einer Übersicht. Sie liest mehrere Dateien auf einmal und zeigt je Kind Trefferquote, Stärken (mindestens 5 Versuche, 80 % und mehr) und Übungsbedarf (mindestens 3 Versuche, unter 60 %), dazu die Aufgabenarten, bei denen es in der Klasse insgesamt hakt. Alles bleibt im Browserfenster der Lehrkraft: nichts wird gespeichert oder gesendet.
+
+- **Lernbericht (.txt):** Jedes Kind kann im Hub oder auf der Profilseite „Lernbericht“ speichern. Die Datei ist normaler Text mit Name, Stärken und Übungsbedarf, ohne Münzen und Monster. Sie lässt sich zum Beispiel in der Lernplattform (mebis) als Abgabe hochladen, ist dort ohne die App lesbar und lässt sich von der Übersicht wieder einlesen.
+- **Eingelesen werden** Lernberichte, Sicherungsdateien (.json) und Spielstand-Codes. Sicherungsdateien sind gegen Ändern geschützt, Lernberichte nicht.
+- **CSV:** „Als CSV speichern“ erzeugt eine Tabelle (Semikolon, UTF-8) mit Quote, Stärken, Übungsbedarf und einer Spalte je Aufgabenart. Sie öffnet sich in Excel und lässt sich in Tabellen der Lernplattform übernehmen. Die Namen sind Spitznamen der Kinder, eine automatische Zuordnung zu Konten der Lernplattform gibt es nicht.
+- Die Zahlen gelten je Aufgabenart für alle drei Stufen zusammen.

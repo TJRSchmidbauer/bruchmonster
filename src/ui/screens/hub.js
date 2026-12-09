@@ -7,6 +7,8 @@ import { WORLDS, worldByKey, motif, KIND_LABELS, WHY_TEXT } from '../worlds.js';
 import { monsterPreview } from '../monster/preview.js';
 import { backupButtons, backupHint } from '../backup.js';
 import { legalFooter } from '../legal.js';
+import { weakKinds } from './training.js';
+import { downloadReport } from '../download.js';
 
 // Ein Stern pro Aufgabenart mit mindestens 5 richtigen Antworten.
 function stars(profile, key) {
@@ -51,7 +53,9 @@ export function renderHub(root, _params, app) {
       h('section', { class: 'hub__worlds', 'aria-label': 'Welten' },
         h('h2', { class: 'section-title' }, 'Wohin heute?'),
         h('ul', { class: 'tiles' }, tiles),
+        weakKinds(p).length ? button('Fehler-Training', { variant: 'secondary', 'data-act': 'training', onClick: () => go('training') }) : null,
         button('Zum Monster', { variant: 'secondary', onClick: () => go('monster') }),
-        ...backupButtons(app)),
+        ...backupButtons(app),
+        button('Lernbericht für die Lehrkraft', { variant: 'ghost', 'data-act': 'report', onClick: () => downloadReport(p, app.today()) })),
       legalFooter('hub')));
 }

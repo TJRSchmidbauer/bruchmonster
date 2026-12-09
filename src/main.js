@@ -11,6 +11,8 @@ import { renderHub } from './ui/screens/hub.js';
 import { renderWorld } from './ui/screens/world.js';
 import { renderMonster } from './ui/screens/monster.js';
 import { renderRecht } from './ui/screens/recht.js';
+import { renderLehrer } from './ui/screens/lehrer.js';
+import { renderTraining } from './ui/screens/training.js';
 
 const LAST_KEY = 'bruchmonster:last';
 
@@ -121,6 +123,8 @@ registerScreen('hub', renderHub);
 registerScreen('world', renderWorld);
 registerScreen('monster', renderMonster);
 registerScreen('recht', renderRecht);
+registerScreen('lehrer', renderLehrer);
+registerScreen('training', renderTraining);
 
 const profiles = store.listProfiles();
 const last = readLast();

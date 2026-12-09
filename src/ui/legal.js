@@ -12,11 +12,12 @@ export function extLink(href, text) {
   return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
 }
 
-export function legalFooter(back) {
+export function legalFooter(back, withTeacher = true) {
   return h('footer', { class: 'legal small' },
     h('p', null, '© 2026 Tobias Schmidbauer · ', extLink(URLS.lizenz, 'CC BY-NC 4.0'), ' · ', extLink(URLS.homepage, 'schmidbauer.io')),
     h('p', { class: 'legal__links' },
       button('Impressum', { variant: 'ghost', 'data-act': 'impressum', onClick: () => go('recht', { back, part: 'impressum' }) }),
-      button('Datenschutz', { variant: 'ghost', 'data-act': 'datenschutz', onClick: () => go('recht', { back, part: 'datenschutz' }) })),
+      button('Datenschutz', { variant: 'ghost', 'data-act': 'datenschutz', onClick: () => go('recht', { back, part: 'datenschutz' }) }),
+      withTeacher ? button('Für Lehrkräfte', { variant: 'ghost', 'data-act': 'lehrer', onClick: () => go('lehrer', { back }) }) : null),
     h('p', null, 'Mit KI-Unterstützung entwickelt. Die App selbst sendet nichts ins Netz.'));
 }

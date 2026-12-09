@@ -3,6 +3,7 @@ import { h, button, announce } from '../dom.js';
 import { importProfile, importProfileFromCode } from '../../core/storage.js';
 import { backupLabel } from '../../core/backup.js';
 import { saveAsFile, copyCode } from '../backup.js';
+import { downloadReport } from '../download.js';
 import { legalFooter } from '../legal.js';
 import { monsterColor } from '../monster/preview.js';
 
@@ -131,6 +132,7 @@ export function renderProfile(root, _params, app) {
             button('Spielen', { variant: 'primary', onClick: () => open(entry.id), 'aria-label': `${entry.name} spielen` }),
             button('Als Datei sichern', { variant: 'ghost', onClick: () => { if (p) { saveAsFile(app, p); refreshBackup(); } }, 'aria-label': `${entry.name} als Datei sichern` }),
             button('Code kopieren', { variant: 'ghost', 'data-act': 'copy-code', onClick: async () => { if (p) { await copyCode(app, p, mount); refreshBackup(); } }, 'aria-label': `${entry.name}: Code kopieren` }),
+            button('Lernbericht', { variant: 'ghost', 'data-act': 'report', onClick: () => { if (p) downloadReport(p, app.today?.() ?? new Date().toISOString().slice(0, 10)); }, 'aria-label': `${entry.name}: Lernbericht für die Lehrkraft speichern` }),
             button('Löschen', { variant: 'ghost', 'data-del': entry.id, onClick: () => { confirming = entry.id; draw('[data-act="cancel"]'); }, 'aria-label': `${entry.name} löschen` })),
       mount);
   }

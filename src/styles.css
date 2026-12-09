@@ -570,3 +570,17 @@ textarea.field.codebox__text {
 .legal-text h3 { font-size: var(--fs-md, 1.1rem); margin: var(--sp-4) 0 var(--sp-1); }
 .legal-text p { max-width: 65ch; }
 .legal-text a, .screen--recht a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Lehrkraft-Ansicht */
+.screen--lehrer > * + * { margin-top: var(--sp-4); }
+.tablewrap { overflow-x: auto; }
+.lehrer__table { width: 100%; border-collapse: collapse; min-width: 34rem; }
+.lehrer__table th, .lehrer__table td { text-align: left; padding: var(--sp-2) var(--sp-3); border-bottom: 2px solid rgba(43, 27, 61, 0.2); vertical-align: top; }
+.lehrer__table thead th { border-bottom: var(--line) solid var(--ink); }
+.lehrer__src { font-weight: 400; opacity: 0.7; }
+.lehrer__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); margin: var(--sp-4) 0 var(--sp-2); }
+.lehrer__bars { list-style: none; padding: 0; margin: var(--sp-3) 0 0; display: grid; gap: var(--sp-2); }
+.lehrer__bars li { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr 6.5rem; gap: var(--sp-3); align-items: center; }
+.lehrer__bar { display: block; height: 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden; }
+.lehrer__bar-fill { display: block; height: 100%; background: var(--w-dojo, #F2709C); }
+@media (max-width: 520px) { .lehrer__bars li { grid-template-columns: 1fr; gap: 2px; } }
