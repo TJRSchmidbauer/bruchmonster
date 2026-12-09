@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../src/core/rng.js';
-import { KINDS, checkAnswer, pickTask, generate } from '../src/tasks/generators.js';
+import { KINDS, checkAnswer, pickTask, generate, resetRecent } from '../src/tasks/generators.js';
 import { HANDWRITTEN } from '../src/tasks/handwritten.js';
 import { answerText } from '../src/ui/runner.js';
 
@@ -114,10 +114,13 @@ test('pickTask: liefert handwritten und generierte Aufgaben, nie dieselbe handwr
 });
 
 test('pickTask: andere Arten wie generate, deterministisch, Kopien statt gemeinsamer Objekte', () => {
+  resetRecent();
   for (const kind of [...KINDS.strahl, ...KINDS.streifen]) {
+    resetRecent();
     assert.deepEqual(pickTask(kind, 2, makeRng(3)), generate(kind, 2, makeRng(3)), kind);
   }
   const a = pickTask('rezept', 1, makeRng(5));
+  resetRecent();
   const b = pickTask('rezept', 1, makeRng(5));
   assert.deepEqual(a.prompt, b.prompt);
   const t = pickTask('fehler-finden', 1, makeRng(1));

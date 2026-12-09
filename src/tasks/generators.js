@@ -46,20 +46,44 @@ const recent = {};
 const lastId = {};
 
 // Gibt eine Kopie zurueck, damit niemand die Vorlage veraendert. Nie dieselbe handgeschriebene id kurz hintereinander.
+// Gemerkte Aufgaben-Fingerabdruecke je Art und Stufe: dieselbe Aufgabe (gleiche Brueche, gleiche Zahlen)
+// kommt erst nach RECENT_GEN weiteren wieder. Die Aufwaermstufe hat kleine Wertebereiche, da fiel das sonst auf.
+const RECENT_GEN = 12;
+const genSeen = {};
+const fingerprint = (t) => JSON.stringify([t.prompt, t.widget, t.answer.value]);
+
+// Fuer Tests und Neustart einer Sitzung.
+export function resetRecent() {
+  for (const k of Object.keys(genSeen)) delete genSeen[k];
+  for (const k of Object.keys(recent)) delete recent[k];
+  for (const k of Object.keys(lastId)) delete lastId[k];
+}
+
+export function freshTask(kind, level, rng) {
+  const key = `${kind}:${level}`;
+  const seen = genSeen[key] ?? (genSeen[key] = []);
+  let t = generate(kind, level, rng);
+  for (let i = 0; i < 40 && seen.includes(fingerprint(t)); i++) t = generate(kind, level, rng);
+  seen.push(fingerprint(t));
+  if (seen.length > RECENT_GEN) seen.shift();
+  return t;
+}
+
 export function pickTask(kind, level, rng) {
   const pool = HANDWRITTEN.filter((t) => t.kind === kind && t.level === level);
-  if (pool.length === 0) return generate(kind, level, rng);
+  if (pool.length === 0) return freshTask(kind, level, rng);
   const key = `${kind}:${level}`;
   const seen = recent[key] ?? (recent[key] = []);
   const free = pool.filter((t) => t.id !== lastId[key] && !seen.includes(t.id));
   if (rng() >= (level === 3 ? HW_SHARE / 2 : HW_SHARE) || free.length === 0) {
     lastId[key] = null;
-    return generate(kind, level, rng);
+    if (free.length === 0) seen.shift(); // Vorrat erschöpft: erst eine generierte Aufgabe, dann darf die älteste wieder dran
+    return freshTask(kind, level, rng);
   }
   const t = free[Math.floor(rng() * free.length)];
   lastId[key] = t.id;
   seen.push(t.id);
-  if (seen.length > Math.min(HW_MEMORY, pool.length - 1)) seen.shift();
+  if (seen.length > HW_MEMORY) seen.shift();
   const copy = structuredClone(t);
   if (copy.widget.type === 'choice') {
     // Optionen mischen und den Index der richtigen Antwort nachfuehren.

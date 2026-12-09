@@ -469,3 +469,20 @@ test('Dojo: kgv Stufe 3 hat Hauptnenner-Aufgaben mit teilerfremden Zählern', ()
   }
   assert.ok(hn > 60, `${hn}`);
 });
+
+test('pickTask wiederholt keine Aufgabe in kurzer Folge (alle Arten, alle Stufen)', async () => {
+  const { pickTask, resetRecent } = await import('../src/tasks/generators.js');
+  resetRecent();
+  for (const [, kind] of ALL) {
+    for (const level of LEVELS) {
+      const rng = makeRng(7 + level);
+      const seen = [];
+      for (let i = 0; i < 5; i++) {
+        const t = pickTask(kind, level, rng);
+        const fp = JSON.stringify([t.prompt, t.widget.type === 'choice' ? [...t.widget.data.options].sort() : t.widget.data]);
+        assert.ok(!seen.includes(fp), `${kind} L${level}: Wiederholung bei Aufgabe ${i + 1}: ${t.prompt}`);
+        seen.push(fp);
+      }
+    }
+  }
+});
