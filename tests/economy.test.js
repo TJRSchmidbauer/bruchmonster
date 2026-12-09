@@ -442,3 +442,20 @@ test('Uhr weit in die Zukunft (Fehlstellung) sperrt das Limit nicht dauerhaft', 
   const res = applyResult(p, kuerzTask, right, TODAY, NOW);
   assert.ok(res.coins > 0, 'heute gibt es wieder Muenzen');
 });
+
+test('Tageslimit: Einmaleins hat ein höheres Limit, die übrigen Arten bleiben bei 40', async () => {
+  const { applyResult, DAILY_LIMIT, dailyLimit } = await import('../src/core/economy.js');
+  const { defaultProfile } = await import('../src/core/storage.js');
+  assert.equal(dailyLimit('kuerzen'), DAILY_LIMIT);
+  assert.ok(dailyLimit('einmaleins') > DAILY_LIMIT);
+  for (const [kind, limit] of [['kuerzen', DAILY_LIMIT], ['einmaleins', dailyLimit('einmaleins')]]) {
+    let p = defaultProfile('x', 'i');
+    let got = 0;
+    for (let i = 0; i < 200; i++) {
+      const r = applyResult(p, { kind, level: 3 }, { correct: true, hintsUsed: 0, streak: 0 }, '2026-12-09', 1);
+      p = r.profile;
+      got += r.coins;
+    }
+    assert.equal(got, limit, kind);
+  }
+});

@@ -2,6 +2,9 @@
 // Reine Logik ohne UI. Alle Funktionen geben neue Profile zurueck und veraendern die Eingaben nicht.
 
 export const DAILY_LIMIT = 40;
+// Das Einmaleins besteht aus vielen kurzen Aufgaben hintereinander: Das Tageslimit wäre sonst nach etwa 15 Antworten erreicht.
+export const DAILY_LIMIT_BY_KIND = { einmaleins: 100 };
+export const dailyLimit = (kind) => DAILY_LIMIT_BY_KIND[kind] ?? DAILY_LIMIT;
 export const CAVE_MAX = 8;
 export const DEFAULT_COLOR = 'kiwi';
 
@@ -128,7 +131,7 @@ export function applyResult(p, task, r, today, nowMs = Date.now()) {
   const key = dailyKey(day, task.kind);
   const used = daily[key]?.coins ?? 0;
   const want = correct ? reward({ level: task.level, hintsUsed, streak, explained }) : 0;
-  const coins = Math.min(want, Math.max(0, DAILY_LIMIT - used));
+  const coins = Math.min(want, Math.max(0, dailyLimit(task.kind) - used));
   const capped = coins < want;
   if (coins > 0) daily[key] = { date: day, coins: used + coins };
 
