@@ -5,6 +5,7 @@ import { go } from './router.js';
 export const URLS = {
   lizenz: 'https://creativecommons.org/licenses/by-nc/4.0/deed.de',
   homepage: 'https://schmidbauer.io',
+  lernplattform: 'https://github.com/TJRSchmidbauer/bruchmonster/tree/main/docs/lernplattform',
   github: 'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement',
 };
 

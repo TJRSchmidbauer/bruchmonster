@@ -29,6 +29,7 @@ test('gebaute Datei fragt nichts im Netz an', async () => {
     'https://creativecommons.org/licenses/by-nc/4.0/deed.de',
     'https://schmidbauer.io',
     'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement',
+    'https://github.com/TJRSchmidbauer/bruchmonster/tree/main/docs/lernplattform',
   ]);
   const urls = html.match(/https?:\/\/[^\s"'<>)\\]+/g) ?? [];
   const bad = urls.filter((u) => !allowed.has(u));

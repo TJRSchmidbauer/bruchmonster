@@ -35,6 +35,21 @@ Antworte auf Deutsch, knapp und in Stichpunkten oder Tabellen. Hier sind die Ber
 
 [Berichte hier einfügen]`;
 
+// Auswertung der Klasse als Text für eine KI: der Prompt, darunter je Kind eine kurze Zusammenfassung aus den Zahlen.
+// analyses: Ergebnisse von analyze(); labels: Namen der Aufgabenarten; foerder: Ursachen und Tipps je Art.
+export function classPrompt(analyses, labels, foerder) {
+  const pct = (x) => `${Math.round(x * 100)} %`;
+  const L = (k) => labels[k.kind] ?? k.kind;
+  const blocks = analyses.map((a) => [
+    `Name: ${a.name}`,
+    a.rate == null ? 'Noch nichts geübt.' : `Gesamt: ${a.right} richtig, ${a.wrong} falsch (${pct(a.rate)})`,
+    `Stärken: ${a.strong.length ? a.strong.map((k) => `${L(k)} (${pct(k.rate)}, ${k.attempts} Versuche)`).join('; ') : 'keine eindeutigen'}`,
+    `Üben: ${a.weak.length ? a.weak.map((k) => `${L(k)} (${pct(k.rate)}, ${k.attempts} Versuche; mögliche Ursache: ${foerder[k.kind].ursache})`).join('; ') : 'nichts Auffälliges'}`,
+    `Noch nicht geübt: ${a.untouched.length ? a.untouched.map(L).join(', ') : 'nichts'}`,
+  ].join('\n'));
+  return KI_PROMPT.replace('[Berichte hier einfügen]', blocks.join('\n\n'));
+}
+
 const cdata = (s) => `<![CDATA[${s}]]>`;
 const html = (s) => s.split('\n').map((l) => (l.trim() === '' ? '' : `<p>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`)).filter(Boolean).join('\n');
 

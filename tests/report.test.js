@@ -130,3 +130,18 @@ test('docs/lernplattform stimmt mit den Textbausteinen überein (node scripts/ex
   assert.equal(read('aufgabentext-fuer-kinder.txt'), `${AUFGABENTEXT}\n`);
   assert.equal(read('ki-prompt-foerderanalyse.txt'), `${KI_PROMPT}\n`);
 });
+
+test('classPrompt: Prompt mit Zahlen je Kind, ohne Platzhalter und ohne Spielstanddaten', async () => {
+  const { classPrompt } = await import('../src/core/lernplattform.js');
+  const { FOERDER } = await import('../src/core/foerder.js');
+  const a = analyze(prof('Mia', { kuerzen: m(9, 1), vergleichen: m(2, 6) }));
+  const b = analyze(prof('Ben', {}));
+  const t = classPrompt([a, b], KIND_LABELS, FOERDER);
+  assert.ok(!t.includes('[Berichte hier einfügen]'));
+  assert.match(t, /Name: Mia/);
+  assert.match(t, /Brüche kürzen \(90 %, 10 Versuche\)/);
+  assert.match(t, /Ganzzahldenken/);
+  assert.match(t, /Name: Ben\nNoch nichts geübt/);
+  assert.match(t, /Erfinde nichts/);
+  assert.ok(!/coins|owned|BRUCHMONSTER-BERICHT/.test(t));
+});

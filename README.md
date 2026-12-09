@@ -150,4 +150,13 @@ Moodle kann den Bericht nicht selbst auswerten. Das ist aber auch nicht nötig: 
 - `aufgabentext-fuer-kinder.txt`: Text für eine Aufgabe mit Onlinetext oder für eine Testfrage.
 - `hinweise-fuer-lehrkraefte.txt`: wie man den Bericht liest.
 - `ki-prompt-foerderanalyse.txt`: Prompt, mit dem eine KI aus mehreren eingefügten Berichten Klassenüberblick, Fehleranalyse, Förderbedarf je Kind und Fördergruppen erstellt. Nur für eine KI, die die Schule für solche Daten freigegeben hat. Die Berichte enthalten nur Spitznamen und Übungszahlen.
-- Alternativ fügt man die Abgaben in der Lehrkraft-Ansicht ein, die daraus die Klassenübersicht und die CSV erzeugt, ganz ohne KI.
+- Alternativ fügt man die Abgaben in der Lehrkraft-Ansicht ein, die daraus die Klassenübersicht und die CSV erzeugt, ganz ohne KI. Der Knopf „Auswertung für KI kopieren“ legt außerdem einen fertigen KI-Auftrag mit den Zahlen aller eingelesenen Kinder in die Zwischenablage.
+
+#### SCORM-Paket (empfohlen)
+
+`bruchmonster-lernbericht-scorm.zip` ist ein SCORM-1.2-Paket. Die Kinder kopieren in Bruchmonster auf der Profilseite ihren **Spielstand-Code** und fügen ihn im Paket ein. Das Paket entschlüsselt den Code im Browser, zeigt dem Kind seine Stärken und Übungsfelder und meldet der Lernplattform Gesamtquote, einen Status je Aufgabenart (bestanden, nicht bestanden, begonnen, nicht geübt) und die Förderhinweise.
+
+- In Moodle: Aktivität „SCORM-Paket“ hinzufügen, die ZIP-Datei hochladen. Die Auswertung steht unter Berichte (Zielreport, Interaktionen); der Name des Kindes erscheint im Eintrag „Spielstand_von“, zum Abgleich mit dem Konto.
+- Der Code ist versiegelt. Anders als ein eingefügter Textbericht lässt er sich nicht aus Versehen verändern. Gegen Fachleute schützt er nicht (siehe „Ehrliche Grenze“).
+- Das Paket bleibt rein lokal im Browser und sendet nichts außer an die SCORM-Schnittstelle der Lernplattform. Ohne Lernplattform zeigt es nur das Ergebnis.
+- Neu bauen: `node scripts/build-scorm.mjs`. Geprüft mit einer nachgebauten SCORM-Schnittstelle (`scripts/scorm-check.py`), **nicht** in einem echten Moodle oder mebis.

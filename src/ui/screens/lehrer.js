@@ -6,8 +6,9 @@ import { importProfile, importProfileFromCode } from '../../core/storage.js';
 import { analyze, classSummary, classCsv, parseReport, percent } from '../../core/report.js';
 import { KIND_LABELS } from '../worlds.js';
 import { FOERDER } from '../../core/foerder.js';
-import { moodleXml, AUFGABENTEXT, KI_PROMPT } from '../../core/lernplattform.js';
-import { legalFooter } from '../legal.js';
+import { moodleXml, AUFGABENTEXT, KI_PROMPT, classPrompt } from '../../core/lernplattform.js';
+import { copyToClipboard } from '../backup.js';
+import { legalFooter, URLS, extLink } from '../legal.js';
 
 const MAX_DATEI_BYTES = 200_000;
 const MAX_KINDER = 100;
@@ -97,6 +98,15 @@ export function renderLehrer(root, params, app) {
     downloadText(`bruchmonster-klasse-${date}.csv`, classCsv(pupils.map((p) => p.a), KIND_LABELS, date), 'text/csv;charset=utf-8');
   }
 
+  // Die Zahlen aller eingelesenen Kinder als fertiger KI-Auftrag. Geht die Zwischenablage nicht, wird eine Datei gespeichert.
+  async function kiText() {
+    const text = classPrompt(pupils.map((p) => p.a), KIND_LABELS, FOERDER);
+    if (await copyToClipboard(text)) message = 'Der KI-Auftrag ist kopiert. Füge ihn in eine KI ein, die deine Schule dafür freigegeben hat.';
+    else { downloadText('bruchmonster-ki-auftrag.txt', `${text}\n`, 'text/plain;charset=utf-8'); message = 'Kopieren geht hier nicht. Der KI-Auftrag wurde als Datei gespeichert.'; }
+    announce(message);
+    draw();
+  }
+
   function table() {
     return h('div', { class: 'tablewrap' }, h('table', { class: 'lehrer__table' },
       h('caption', { class: 'sr-only' }, 'Kinder mit Trefferquote, Stärken und Übungsbedarf'),
@@ -152,6 +162,7 @@ export function renderLehrer(root, params, app) {
         table(),
         h('div', { class: 'lehrer__actions' },
           button('Als CSV speichern', { variant: 'primary', 'data-act': 'lehrer-csv', onClick: csv }),
+          button('Auswertung für KI kopieren', { variant: 'secondary', 'data-act': 'lehrer-ki', onClick: kiText }),
           button('Alle entfernen', { variant: 'ghost', onClick: () => { pupils.length = 0; message = ''; draw(); } })),
         h('p', { class: 'small' }, 'Die CSV hat Semikolons und UTF-8, sie öffnet sich in Excel und lässt sich in Tabellen der Lernplattform übernehmen. Ein Lernbericht ist nicht versiegelt: Wer die Datei von Hand ändert, ändert die Zahlen. Spielstand-Dateien sind gegen Ändern geschützt.')) : null,
       pupils.length ? summary() : null,
@@ -162,6 +173,7 @@ export function renderLehrer(root, params, app) {
           button('Test-Frage (Moodle-XML)', { variant: 'secondary', 'data-act': 'lp-xml', onClick: () => downloadText('bruchmonster-lernbericht-frage.xml', moodleXml(), 'application/xml;charset=utf-8') }),
           button('Aufgabentext für Kinder', { variant: 'secondary', 'data-act': 'lp-text', onClick: () => downloadText('bruchmonster-aufgabentext.txt', `${AUFGABENTEXT}\n`, 'text/plain;charset=utf-8') }),
           button('KI-Prompt zur Auswertung', { variant: 'secondary', 'data-act': 'lp-prompt', onClick: () => downloadText('bruchmonster-ki-prompt.txt', `${KI_PROMPT}\n`, 'text/plain;charset=utf-8') })),
+        h('p', null, 'Besser als ein eingefügter Bericht: das SCORM-Paket. Die Kinder fügen ihren Spielstand-Code ein, die Lernplattform zeigt dir dann je Aufgabenart Quote und Status und die Förderhinweise. Das Paket liegt im Repository: ', extLink(URLS.lernplattform, 'docs/lernplattform'), '.'),
         h('p', { class: 'small' }, 'Der KI-Prompt ist für eine KI gedacht, die deine Schule für solche Daten freigegeben hat. Die Berichte enthalten nur Spitznamen und Übungszahlen. Bitte keine echten Nachnamen verwenden.')),
       legalFooter(back, false)));
   }

@@ -40,6 +40,10 @@ with sync_playwright() as p:
     pg.click('[data-act="lehrer-codes"]'); pg.wait_for_timeout(300)
     check('zwei eingefügte Berichte', pg.locator('.lehrer__table tbody tr').count() == 7, pg.locator('.lehrer__table tbody tr').count())
     check('Förderhinweis in der Klassenübersicht', pg.locator('.lehrer__foerder details').count() >= 1)
+    pg.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg.click('[data-act="lehrer-ki"]'); pg.wait_for_timeout(400)
+    clip = pg.evaluate('navigator.clipboard.readText()')
+    check('KI-Auftrag in der Zwischenablage', 'Name: Mia' in clip and 'Erfinde nichts' in clip, clip[:60])
     for act, name, needle in [('lp-xml', '.xml', b'<quiz>'), ('lp-text', '.txt', 'Lernbericht aus Bruchmonster'.encode()), ('lp-prompt', '.txt', 'Erfinde nichts'.encode())]:
         with pg.expect_download() as dl:
             pg.click(f'[data-act="{act}"]')
