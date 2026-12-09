@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="essay">
+    <name><text>Bruchmonster – Lernbericht einfügen</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Lernbericht aus Bruchmonster einfügen</p>
+<p>1. Öffne Bruchmonster und wähle dein Monster.</p>
+<p>2. Tippe auf „Lernbericht für die Lehrkraft“ (oder auf der Profilseite bei deinem Namen auf „Lernbericht“). Eine Textdatei wird gespeichert.</p>
+<p>3. Öffne die Datei, markiere den ganzen Text (Strg + A, dann Strg + C) und füge ihn hier ein (Strg + V).</p>
+<p>4. Ändere nichts am Text, auch nicht am letzten Teil mit der Überschrift „Maschinenlesbarer Teil“.</p>
+<p>Im Bericht stehen nur dein Name (ein Spitzname reicht) und deine Übungsergebnisse. Deine Lehrkraft sieht daran, wo du stark bist und wo du noch Übung brauchst.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1.0000000</defaultgrade>
+    <penalty>0.0000000</penalty>
+    <hidden>0</hidden>
+    <responseformat>monospaced</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>20</responsefieldlines>
+    <minwordlimit></minwordlimit>
+    <maxwordlimit></maxwordlimit>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <graderinfo format="html"><text><![CDATA[<p>Hinweise für die Lehrkraft:</p>
+<p>- Der eingefügte Text enthält oben die Auswertung: Trefferquote, Stärken, Aufgaben zum Üben mit möglichen Ursachen und Fördertipps.</p>
+<p>- Stärke: mindestens 5 Versuche und 80 % richtig oder mehr. Übungsbedarf: mindestens 3 Versuche und unter 60 % richtig.</p>
+<p>- Die Zahlen gelten für alle drei Stufen zusammen. Die Ursachen sind typische Fehlvorstellungen der Aufgabenart, keine Diagnose für das einzelne Kind.</p>
+<p>- Der Bericht ist nicht gegen Änderungen geschützt.</p>
+<p>- Mehrere Berichte lassen sich in der Bruchmonster-Lehrkraft-Ansicht („Für Lehrkräfte“ im Seitenfuß) einfügen und als Klassenübersicht auswerten.</p>]]></text></graderinfo>
+    <responsetemplate format="html"><text></text></responsetemplate>
+  </question>
+</quiz>

@@ -5,6 +5,8 @@ import { go } from '../router.js';
 import { importProfile, importProfileFromCode } from '../../core/storage.js';
 import { analyze, classSummary, classCsv, parseReport, percent } from '../../core/report.js';
 import { KIND_LABELS } from '../worlds.js';
+import { FOERDER } from '../../core/foerder.js';
+import { moodleXml, AUFGABENTEXT, KI_PROMPT } from '../../core/lernplattform.js';
 import { legalFooter } from '../legal.js';
 
 const MAX_DATEI_BYTES = 200_000;
@@ -61,17 +63,26 @@ export function renderLehrer(root, params, app) {
     finish(added, problems);
   }
 
+  // Eingefuegter Text: Lernberichte (aus der Lernplattform kopiert) und/oder Spielstand-Codes, beliebig gemischt.
   function handleCodes(raw) {
-    const parts = raw.split(/(?=BM2-)/).map((s) => s.trim()).filter(Boolean);
     const problems = [];
     let added = 0;
+    const reports = raw.match(/BRUCHMONSTER-BERICHT-1 [^\n]*/g) ?? [];
+    for (const [i, line] of reports.entries()) {
+      const r = parseReport(line);
+      if (!r.ok) { problems.push(`Bericht ${i + 1}: ${FEHLER[r.reason] ?? 'nicht lesbar'}`); continue; }
+      const err = add(r.profile, 'Bericht');
+      if (err) problems.push(err); else added++;
+    }
+    const rest = raw.replace(/BRUCHMONSTER-BERICHT-1 [^\n]*/g, '');
+    const parts = rest.split(/(?=BM2-)/).map((x) => x.trim()).filter((x) => x.includes('BM2-'));
     parts.forEach((code, i) => {
       const r = importProfileFromCode(code);
       if (!r.ok) { problems.push(`Code ${i + 1}: ${FEHLER[r.reason] ?? 'nicht lesbar'}`); return; }
       const err = add(r.profile, 'Spielstand');
       if (err) problems.push(err); else added++;
     });
-    if (parts.length === 0) problems.push('Kein Code gefunden. Ein Code beginnt mit BM2-.');
+    if (reports.length + parts.length === 0) problems.push('Nichts Lesbares gefunden. Ein Lernbericht enthält die Zeile „BRUCHMONSTER-BERICHT-1“, ein Code beginnt mit BM2-.');
     finish(added, problems);
   }
 
@@ -106,6 +117,10 @@ export function renderLehrer(root, params, app) {
     return h('section', { class: 'card', 'aria-labelledby': 'klasse-h' },
       h('h2', { class: 'card__title', id: 'klasse-h' }, 'Die Klasse im Überblick'),
       h('p', null, s.needs.length ? `Hier hakt es bei mehreren: ${names(s.needs)}.` : 'Keine Aufgabenart fällt bei mehreren Kindern deutlich ab.'),
+      s.needs.length ? h('div', { class: 'lehrer__foerder' }, s.needs.map((k) => h('details', null,
+        h('summary', null, `Förderhinweis: ${label(k)}`),
+        h('p', null, h('strong', null, 'Mögliche Ursache: '), FOERDER[k.kind].ursache),
+        h('p', null, h('strong', null, 'Fördertipp: '), FOERDER[k.kind].tipp)))) : null,
       rows.length ? h('ul', { class: 'lehrer__bars' }, rows.map((k) => h('li', null,
         h('span', { class: 'lehrer__bar-name' }, label(k)),
         h('span', { class: 'lehrer__bar', role: 'img', 'aria-label': `${percent(k.rate)} richtig bei ${k.attempts} Versuchen` },
@@ -116,7 +131,7 @@ export function renderLehrer(root, params, app) {
   function draw() {
     const input = h('input', { id: 'lehrer-dateien', class: 'sr-only', type: 'file', multiple: true, accept: '.json,.txt,application/json,text/plain', tabindex: -1,
       onchange: (ev) => { const f = Array.from(ev.target.files); ev.target.value = ''; handleFiles(f); } });
-    const codes = h('textarea', { id: 'lehrer-codes', class: 'field codebox__text', rows: 3, spellcheck: 'false', autocomplete: 'off', placeholder: 'BM2-…' });
+    const codes = h('textarea', { id: 'lehrer-codes', class: 'field codebox__text', rows: 3, spellcheck: 'false', autocomplete: 'off', placeholder: 'Lernberichte aus der Lernplattform oder Codes (BM2-…)' });
     root.replaceChildren(h('div', { class: 'screen screen--lehrer' },
       h('header', { class: 'world__head' }, button('Zurück', { variant: 'ghost', onClick: () => go(back) }), h('h1', { class: 'world__title' }, 'Für Lehrkräfte')),
       h('p', { class: 'lead' }, 'Lies Spielstand-Dateien, Spielstand-Codes oder Lernberichte deiner Klasse ein und sieh, wo die Kinder stark sind und wo es hakt.'),
@@ -129,9 +144,9 @@ export function renderLehrer(root, params, app) {
           input,
           button('Dateien auswählen', { variant: 'secondary', 'data-act': 'lehrer-dateien', onClick: () => root.querySelector('#lehrer-dateien').click() })),
         h('p', { class: 'small' }, 'Geeignet: Sicherungsdateien (.json) und Lernberichte (.txt), die die Kinder in der App erzeugen, auch aus der Lernplattform heruntergeladen.'),
-        h('label', { for: 'lehrer-codes', class: 'field__label' }, 'Oder füge Spielstand-Codes ein (mehrere nacheinander möglich)'),
+        h('label', { for: 'lehrer-codes', class: 'field__label' }, 'Oder füge Lernberichte oder Spielstand-Codes ein (mehrere nacheinander möglich)'),
         codes,
-        button('Codes lesen', { variant: 'secondary', 'data-act': 'lehrer-codes', onClick: () => handleCodes(root.querySelector('#lehrer-codes').value) })),
+        button('Einfügen und lesen', { variant: 'secondary', 'data-act': 'lehrer-codes', onClick: () => handleCodes(root.querySelector('#lehrer-codes').value) })),
       pupils.length ? h('section', { class: 'card', 'aria-labelledby': 'kinder-h' },
         h('h2', { class: 'card__title', id: 'kinder-h' }, `${pupils.length} ${pupils.length === 1 ? 'Kind' : 'Kinder'}`),
         table(),
@@ -140,6 +155,14 @@ export function renderLehrer(root, params, app) {
           button('Alle entfernen', { variant: 'ghost', onClick: () => { pupils.length = 0; message = ''; draw(); } })),
         h('p', { class: 'small' }, 'Die CSV hat Semikolons und UTF-8, sie öffnet sich in Excel und lässt sich in Tabellen der Lernplattform übernehmen. Ein Lernbericht ist nicht versiegelt: Wer die Datei von Hand ändert, ändert die Zahlen. Spielstand-Dateien sind gegen Ändern geschützt.')) : null,
       pupils.length ? summary() : null,
+      h('section', { class: 'card', 'aria-labelledby': 'lp-h' },
+        h('h2', { class: 'card__title', id: 'lp-h' }, 'Für die Lernplattform (mebis)'),
+        h('p', null, 'Die Kinder fügen ihren Lernbericht in einen Test oder eine Aufgabe ein. In dem Text stehen oben schon Stärken, Übungsbedarf, mögliche Ursachen und Fördertipps, du siehst sie also direkt in der Abgabe. Für die ganze Klasse kannst du die Abgaben hier einfügen oder von einer KI auswerten lassen.'),
+        h('div', { class: 'lehrer__actions' },
+          button('Test-Frage (Moodle-XML)', { variant: 'secondary', 'data-act': 'lp-xml', onClick: () => downloadText('bruchmonster-lernbericht-frage.xml', moodleXml(), 'application/xml;charset=utf-8') }),
+          button('Aufgabentext für Kinder', { variant: 'secondary', 'data-act': 'lp-text', onClick: () => downloadText('bruchmonster-aufgabentext.txt', `${AUFGABENTEXT}\n`, 'text/plain;charset=utf-8') }),
+          button('KI-Prompt zur Auswertung', { variant: 'secondary', 'data-act': 'lp-prompt', onClick: () => downloadText('bruchmonster-ki-prompt.txt', `${KI_PROMPT}\n`, 'text/plain;charset=utf-8') })),
+        h('p', { class: 'small' }, 'Der KI-Prompt ist für eine KI gedacht, die deine Schule für solche Daten freigegeben hat. Die Berichte enthalten nur Spitznamen und Übungszahlen. Bitte keine echten Nachnamen verwenden.')),
       legalFooter(back, false)));
   }
 

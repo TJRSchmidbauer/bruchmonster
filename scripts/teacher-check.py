@@ -36,14 +36,23 @@ with sync_playwright() as p:
     pg.fill('#lehrer-codes', (CLS / 'code.txt').read_text())
     pg.click('[data-act="lehrer-codes"]'); pg.wait_for_timeout(300)
     check('zwei Codes dazu', pg.locator('.lehrer__table tbody tr').count() == 5, pg.locator('.lehrer__table tbody tr').count())
+    pg.fill('#lehrer-codes', 'Abgabe 1:\n' + (CLS / 'zoe-bericht.txt').read_text() + '\nAbgabe 2:\n' + (CLS / 'zoe-bericht.txt').read_text().replace('Zoe', 'Zed'))
+    pg.click('[data-act="lehrer-codes"]'); pg.wait_for_timeout(300)
+    check('zwei eingefügte Berichte', pg.locator('.lehrer__table tbody tr').count() == 7, pg.locator('.lehrer__table tbody tr').count())
+    check('Förderhinweis in der Klassenübersicht', pg.locator('.lehrer__foerder details').count() >= 1)
+    for act, name, needle in [('lp-xml', '.xml', b'<quiz>'), ('lp-text', '.txt', 'Lernbericht aus Bruchmonster'.encode()), ('lp-prompt', '.txt', 'Erfinde nichts'.encode())]:
+        with pg.expect_download() as dl:
+            pg.click(f'[data-act="{act}"]')
+        content = pathlib.Path(dl.value.path()).read_bytes()
+        check(f'Download {act}', dl.value.suggested_filename.endswith(name) and needle in content, dl.value.suggested_filename)
     with pg.expect_download() as d:
         pg.click('[data-act="lehrer-csv"]')
     path = d.value.suggested_filename
     data = pathlib.Path(d.value.path()).read_bytes()
     check('CSV-Name', path.startswith('bruchmonster-klasse-') and path.endswith('.csv'), path)
-    check('CSV mit BOM und Zeilen', data.startswith(b'\xef\xbb\xbfName;') and data.decode('utf-8-sig').count('\r\n') == 6, data[:60])
+    check('CSV mit BOM und Zeilen', data.startswith(b'\xef\xbb\xbfName;') and data.decode('utf-8-sig').count('\r\n') == 8, data[:60])
     pg.click('text=Entfernen >> nth=0'); pg.wait_for_timeout(200)
-    check('Entfernen', pg.locator('.lehrer__table tbody tr').count() == 4)
+    check('Entfernen', pg.locator('.lehrer__table tbody tr').count() == 6)
     pg.click('text=Zurück'); pg.wait_for_selector('#neuer-name')
 
     # Kind: spielen, Fehler machen, Lernbericht, Fehler-Training

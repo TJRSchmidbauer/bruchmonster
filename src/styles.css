@@ -584,3 +584,8 @@ textarea.field.codebox__text {
 .lehrer__bar { display: block; height: 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden; }
 .lehrer__bar-fill { display: block; height: 100%; background: var(--w-dojo, #F2709C); }
 @media (max-width: 520px) { .lehrer__bars li { grid-template-columns: 1fr; gap: 2px; } }
+
+.lehrer__foerder { margin: var(--sp-3) 0; }
+.lehrer__foerder details { border: 2px solid var(--ink); border-radius: var(--r-field); padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); background: var(--paper); }
+.lehrer__foerder summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.lehrer__foerder p { margin: var(--sp-1) 0; }

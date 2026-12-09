@@ -87,8 +87,46 @@ test('classCsv: BOM, Semikolon, Anfuehrungszeichen, Formel-Schutz, eine Spalte j
   assert.ok(csv.startsWith('﻿Name;Stand;Richtig;Falsch;Trefferquote %;'));
   const rows = csv.trim().split('\r\n');
   assert.equal(rows.length, 3);
-  assert.equal(rows[0].split(';').length, 8 + KIND_LIST.length);
+  assert.equal(rows[0].split(';').length, 9 + KIND_LIST.length);
   assert.ok(rows[1].startsWith('"\'=SUMME(A1);""x"""'), rows[1].slice(0, 40));
   assert.ok(rows[2].includes(';alles;'));
+  assert.ok(rows[0].includes('Fördertipps'));
   assert.equal(percent(0.456), '46 %');
+});
+
+test('Foerderhinweise: jede Aufgabenart hat Ursache und Tipp, der Bericht nennt sie bei Uebungsbedarf', async () => {
+  const { FOERDER } = await import('../src/core/foerder.js');
+  for (const { kind } of KIND_LIST) {
+    assert.ok(FOERDER[kind]?.ursache.length > 20 && FOERDER[kind]?.tipp.length > 20, kind);
+  }
+  assert.deepEqual(Object.keys(FOERDER).sort(), KIND_LIST.map((e) => e.kind).sort());
+  const t = reportText(prof('Mia', { vergleichen: m(2, 6) }), KIND_LIST.reduce((o, e) => ({ ...o, [e.kind]: e.kind }), {}), '2026-12-09');
+  assert.match(t, /Förderhinweise/);
+  assert.match(t, /Mögliche Ursache: Ganzzahldenken/);
+  assert.ok(parseReport(t).ok, 'Bericht bleibt lesbar');
+  const clean = reportText(prof('Ben', { kuerzen: m(9, 1) }), {}, '2026-12-09');
+  assert.ok(!/Förderhinweise/.test(clean));
+});
+
+test('Lernplattform: Moodle-XML ist wohlgeformt, Aufgabentext nennt den Weg, Prompt enthaelt die Regeln', async () => {
+  const { moodleXml, AUFGABENTEXT, KI_PROMPT } = await import('../src/core/lernplattform.js');
+  const { parseHTML } = await import('linkedom');
+  const xml = moodleXml();
+  assert.ok(xml.startsWith('<?xml'));
+  const doc = parseHTML(xml.replace(/^<\?xml[^>]*>/, '')).document;
+  assert.equal(doc.querySelectorAll('question').length, 1);
+  assert.equal(doc.querySelector('question').getAttribute('type'), 'essay');
+  assert.equal(xml.split('<![CDATA[').length, xml.split(']]>').length, 'CDATA offen/zu gleich viele');
+  assert.match(AUFGABENTEXT, /Lernbericht für die Lehrkraft/);
+  assert.match(KI_PROMPT, /Erfinde nichts/);
+  assert.match(KI_PROMPT, /\[Berichte hier einfügen\]/);
+});
+
+test('docs/lernplattform stimmt mit den Textbausteinen überein (node scripts/export-lernplattform.mjs)', async () => {
+  const fs = await import('node:fs');
+  const { moodleXml, AUFGABENTEXT, KI_PROMPT } = await import('../src/core/lernplattform.js');
+  const read = (f) => fs.readFileSync(new URL(`../docs/lernplattform/${f}`, import.meta.url), 'utf8');
+  assert.equal(read('bruchmonster-lernbericht-frage.xml'), moodleXml());
+  assert.equal(read('aufgabentext-fuer-kinder.txt'), `${AUFGABENTEXT}\n`);
+  assert.equal(read('ki-prompt-foerderanalyse.txt'), `${KI_PROMPT}\n`);
 });

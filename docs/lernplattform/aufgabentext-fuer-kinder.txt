@@ -1,0 +1,8 @@
+Lernbericht aus Bruchmonster einfügen
+
+1. Öffne Bruchmonster und wähle dein Monster.
+2. Tippe auf „Lernbericht für die Lehrkraft“ (oder auf der Profilseite bei deinem Namen auf „Lernbericht“). Eine Textdatei wird gespeichert.
+3. Öffne die Datei, markiere den ganzen Text (Strg + A, dann Strg + C) und füge ihn hier ein (Strg + V).
+4. Ändere nichts am Text, auch nicht am letzten Teil mit der Überschrift „Maschinenlesbarer Teil“.
+
+Im Bericht stehen nur dein Name (ein Spitzname reicht) und deine Übungsergebnisse. Deine Lehrkraft sieht daran, wo du stark bist und wo du noch Übung brauchst.

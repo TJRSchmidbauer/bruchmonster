@@ -1,6 +1,7 @@
 // Lernbericht: Staerken und Schwaechen aus den Uebungsergebnissen. Reine Logik ohne UI.
 // Grundlage ist nur profile.mastery = { art: { right, wrong, last } }; am Speicherformat aendert sich nichts.
 import { KINDS } from '../tasks/generators.js';
+import { FOERDER } from './foerder.js';
 
 export const KIND_LIST = Object.entries(KINDS).flatMap(([world, kinds]) => kinds.map((kind) => ({ world, kind })));
 const KNOWN = new Set(KIND_LIST.map((e) => e.kind));
@@ -78,6 +79,8 @@ export function reportText(profile, labels, date) {
     'Zum Üben empfohlen (mindestens 3 Versuche, unter 60 % richtig):',
     ...(a.weak.length ? a.weak.map((k) => `- ${L(k)}: ${pct(k.rate)} % bei ${k.attempts} Versuchen`) : ['- nichts Auffälliges']),
     '',
+    ...(a.weak.length ? ['Förderhinweise (typisch für die Aufgabenart, keine Diagnose):', ...a.weak.flatMap((k) => [
+      `- ${L(k)}`, `  Mögliche Ursache: ${FOERDER[k.kind].ursache}`, `  Fördertipp: ${FOERDER[k.kind].tipp}`]), ''] : []),
     `Noch nicht geübt: ${a.untouched.length ? a.untouched.map(L).join(', ') : 'nichts, alles probiert'}`,
     '',
     'Alle geübten Aufgabenarten:',
@@ -128,11 +131,11 @@ function cell(v) {
 
 export function classCsv(analyses, labels, date) {
   const L = (k) => labels[k.kind] ?? k.kind;
-  const head = ['Name', 'Stand', 'Richtig', 'Falsch', 'Trefferquote %', 'Stärken', 'Zum Üben', 'Noch nicht geübt',
+  const head = ['Name', 'Stand', 'Richtig', 'Falsch', 'Trefferquote %', 'Stärken', 'Zum Üben', 'Fördertipps', 'Noch nicht geübt',
     ...KIND_LIST.map((e) => `${labels[e.kind] ?? e.kind} %`)];
   const rows = analyses.map((a) => [
     a.name, date, a.right, a.wrong, a.rate == null ? '' : pct(a.rate),
-    a.strong.map(L).join(', '), a.weak.map(L).join(', '), a.untouched.length === KIND_LIST.length ? 'alles' : a.untouched.map(L).join(', '),
+    a.strong.map(L).join(', '), a.weak.map(L).join(', '), a.weak.map((k) => `${L(k)}: ${FOERDER[k.kind].tipp}`).join(' | '), a.untouched.length === KIND_LIST.length ? 'alles' : a.untouched.map(L).join(', '),
     ...a.kinds.map((k) => (k.rate == null ? '' : pct(k.rate))),
   ]);
   return `﻿${[head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')}\r\n`;

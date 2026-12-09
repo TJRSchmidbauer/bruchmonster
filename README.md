@@ -141,3 +141,13 @@ Im Fuß der Seite führt „Für Lehrkräfte“ zu einer Übersicht. Sie liest m
 - **Eingelesen werden** Lernberichte, Sicherungsdateien (.json) und Spielstand-Codes. Sicherungsdateien sind gegen Ändern geschützt, Lernberichte nicht.
 - **CSV:** „Als CSV speichern“ erzeugt eine Tabelle (Semikolon, UTF-8) mit Quote, Stärken, Übungsbedarf und einer Spalte je Aufgabenart. Sie öffnet sich in Excel und lässt sich in Tabellen der Lernplattform übernehmen. Die Namen sind Spitznamen der Kinder, eine automatische Zuordnung zu Konten der Lernplattform gibt es nicht.
 - Die Zahlen gelten je Aufgabenart für alle drei Stufen zusammen.
+
+### Lernplattform (mebis, Moodle)
+
+Moodle kann den Bericht nicht selbst auswerten. Das ist aber auch nicht nötig: Der Lernbericht enthält die Auswertung schon, nämlich Stärken, Übungsbedarf, mögliche Ursachen (typische Fehlvorstellungen der Aufgabenart) und Fördertipps. Fügt ein Kind den Text in ein Antwortfeld ein, sieht die Lehrkraft das in der Abgabe. Fertige Materialien liegen in [docs/lernplattform](docs/lernplattform/) und als Downloads in der Lehrkraft-Ansicht:
+
+- `bruchmonster-lernbericht-frage.xml`: eine Freitext-Frage im Moodle-XML-Format. Importieren unter Fragensammlung > Importieren > Moodle XML, dann in einen Test einfügen. Ich konnte den Import nicht in einer echten Lernplattform ausprobieren. Klappt er nicht, hilft der Aufgabentext.
+- `aufgabentext-fuer-kinder.txt`: Text für eine Aufgabe mit Onlinetext oder für eine Testfrage.
+- `hinweise-fuer-lehrkraefte.txt`: wie man den Bericht liest.
+- `ki-prompt-foerderanalyse.txt`: Prompt, mit dem eine KI aus mehreren eingefügten Berichten Klassenüberblick, Fehleranalyse, Förderbedarf je Kind und Fördergruppen erstellt. Nur für eine KI, die die Schule für solche Daten freigegeben hat. Die Berichte enthalten nur Spitznamen und Übungszahlen.
+- Alternativ fügt man die Abgaben in der Lehrkraft-Ansicht ein, die daraus die Klassenübersicht und die CSV erzeugt, ganz ohne KI.
