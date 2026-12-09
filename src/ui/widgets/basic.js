@@ -4,10 +4,10 @@
 import { h } from '../dom.js';
 import { richText } from '../richtext.js';
 
-export function inputWidget(onSubmit) {
+export function inputWidget(onSubmit, opts = {}) {
   const id = `ans-${Math.random().toString(36).slice(2, 7)}`;
   const field = h('input', {
-    id, class: 'field answer__field', type: 'text', maxlength: 40, inputmode: 'text', autocomplete: 'off',
+    id, class: 'field answer__field', type: 'text', maxlength: 40, inputmode: opts.integer ? 'numeric' : 'text', autocomplete: 'off',
     autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', 'aria-describedby': `${id}-help`,
     onkeydown: (e) => {
       if (e.key === 'Enter') {
@@ -28,12 +28,12 @@ export function inputWidget(onSubmit) {
   const key = (label, aria, txt) => h('button', {
     type: 'button', class: 'keycap', 'aria-label': aria, onclick: () => insert(txt),
   }, label);
-  const keys = [key('/', 'Bruchstrich einfügen', '/'), key('␣', 'Leerzeichen einfügen', ' ')];
+  const keys = opts.integer ? [] : [key('/', 'Bruchstrich einfügen', '/'), key('␣', 'Leerzeichen einfügen', ' ')];
 
   const el = h('div', { class: 'answer answer--input' },
     h('label', { class: 'field__label', for: id }, 'Deine Antwort'),
     h('div', { class: 'answer__row' }, field, h('div', { class: 'answer__keys' }, keys)),
-    h('p', { class: 'field__hint small', id: `${id}-help` }, 'Schreib einen Bruch wie 3/4, auch gemischt wie 1 1/2.'));
+    h('p', { class: 'field__hint small', id: `${id}-help` }, opts.integer ? 'Schreib eine ganze Zahl, zum Beispiel 42.' : 'Schreib einen Bruch wie 3/4, auch gemischt wie 1 1/2.'));
 
   return {
     el,

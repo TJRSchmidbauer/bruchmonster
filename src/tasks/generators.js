@@ -4,6 +4,7 @@ import * as strahl from './gen/strahl.js';
 import * as streifen from './gen/streifen.js';
 import * as alltag from './gen/alltag.js';
 import * as detektiv from './gen/detektiv.js';
+import * as dojo from './gen/dojo.js';
 import { shuffle } from '../core/rng.js';
 import { HANDWRITTEN } from './handwritten.js';
 
@@ -25,6 +26,10 @@ const REGISTRY = {
   'teilen-durch-nat': alltag.teilenDurchNat,
   'fehler-finden': detektiv.fehlerFinden,
   'regel-entdecken': detektiv.regelEntdecken,
+  einmaleins: dojo.einmaleins,
+  teilbarkeit: dojo.teilbarkeit,
+  ggt: dojo.ggt,
+  kgv: dojo.kgv,
 };
 
 export function generate(kind, level, rng) {

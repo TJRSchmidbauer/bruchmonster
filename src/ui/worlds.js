@@ -1,4 +1,4 @@
-// Die vier Welten: Name, Farbe, kurze Beschreibung und ein eigenes SVG-Motiv.
+// Die fünf Welten: Name, Farbe, kurze Beschreibung und ein eigenes SVG-Motiv.
 import { h } from './dom.js';
 
 export const WORLDS = [
@@ -6,6 +6,7 @@ export const WORLDS = [
   { key: 'streifen', name: 'Bruchstreifen-Werkstatt', color: '#FF8A1F', blurb: 'Streifen zerschneiden, erweitern, kürzen und zusammenlegen.' },
   { key: 'alltag', name: 'Alltag und Rezepte', color: '#7DB82F', blurb: 'Pizza teilen, Rezepte umrechnen, Anteile ausrechnen.' },
   { key: 'detektiv', name: 'Fehler-Detektiv', color: '#7B5CFF', blurb: 'Finde den Fehler, bevor er das Monster verwirrt.' },
+  { key: 'dojo', name: 'Zahlen-Dojo', color: '#F2709C', blurb: 'Einmaleins, Teiler, ggT und kgV: Fitness für die Bruchrechnung.' },
 ];
 
 export const KIND_LABELS = {
@@ -24,6 +25,10 @@ export const KIND_LABELS = {
   'teilen-durch-nat': 'Brüche teilen',
   'fehler-finden': 'Fehler finden',
   'regel-entdecken': 'Regeln entdecken',
+  einmaleins: 'Kleines Einmaleins',
+  teilbarkeit: 'Teilbarkeit und Primzahlen',
+  ggt: 'Größter gemeinsamer Teiler (ggT)',
+  kgv: 'Kleinstes gemeinsames Vielfaches (kgV)',
 };
 
 export const WHY_TEXT = {
@@ -53,6 +58,12 @@ const MOTIFS = {
     h('path', { d: 'M18 40 H82 V62 Q82 78 66 78 H34 Q18 78 18 62 Z', fill: '#FFFFFF', ...S }),
     h('path', { d: 'M12 40 H88', ...S }),
     h('path', { d: 'M34 30 Q30 22 36 16 M50 30 Q46 22 52 16 M66 30 Q62 22 68 16', fill: 'none', ...S }),
+  ],
+  dojo: () => [
+    h('rect', { x: 12, y: 12, width: 76, height: 66, rx: 10, fill: '#FFFFFF', ...S }),
+    h('path', { d: 'M30 30 L48 48 M48 30 L30 48', ...S }),
+    h('path', { d: 'M62 34 H78 M70 26 V42', ...S }),
+    h('path', { d: 'M28 64 H44 M58 60 H78 M58 68 H78', ...S }),
   ],
   detektiv: () => [
     h('circle', { cx: 42, cy: 42, r: 22, fill: '#FFFFFF', ...S }),

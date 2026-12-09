@@ -57,7 +57,7 @@ const pickFrom = (rng, arr) => arr[Math.floor(rng() * arr.length)];
 
 function makeWidget(task, onSubmit) {
   switch (task.widget.type) {
-    case 'input': return inputWidget(onSubmit);
+    case 'input': return inputWidget(onSubmit, task.widget.data ?? {});
     case 'choice': return choiceWidget(task.widget.data.options);
     case 'mark': return markWidget(task.widget.data.steps);
     case 'numberline': return numberlineWidget(task.widget.data, onSubmit);

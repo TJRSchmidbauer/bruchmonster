@@ -1,4 +1,4 @@
-// Hub: Monster, Empfehlung, vier Welten, Weg zum Monster-Bereich.
+// Hub: Monster, Empfehlung, fünf Welten, Weg zum Monster-Bereich.
 import { h, button } from '../dom.js';
 import { go } from '../router.js';
 import { recommend } from '../../core/recommend.js';

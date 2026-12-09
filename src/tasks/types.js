@@ -10,13 +10,14 @@
 import { parseAnswer, equal, compare, isSimplified } from '../core/fractions.js';
 import { diagnose } from './errors.js';
 
-export const WORLDS = ['strahl', 'streifen', 'alltag', 'detektiv'];
+export const WORLDS = ['strahl', 'streifen', 'alltag', 'detektiv', 'dojo'];
 
 export const KINDS = {
   strahl: ['platzieren', 'schaetzen', 'vergleichen', 'dazwischen'],
   streifen: ['darstellen', 'erweitern', 'kuerzen', 'addieren', 'subtrahieren', 'bruchteil-vom-bruchteil'],
   alltag: ['anteil-von-groesse', 'rezept', 'teilen-durch-nat'],
   detektiv: ['fehler-finden', 'regel-entdecken'],
+  dojo: ['einmaleins', 'teilbarkeit', 'ggt', 'kgv'],
 };
 
 export const MAX_PROMPT = 200;

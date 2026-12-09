@@ -93,7 +93,9 @@ test('alle task.explain aller Arten und Stufen lassen sich zeichnen', () => {
     for (const kind of kinds) {
       for (const level of [1, 2, 3]) {
         for (let i = 0; i < 5; i++) {
-          const svg = explainView(generate(kind, level, rng).explain);
+          const explain = generate(kind, level, rng).explain;
+          if (explain === null) { assert.ok(['einmaleins', 'teilbarkeit', 'ggt', 'kgv'].includes(kind), `${kind} braucht eine Zeichnung`); continue; }
+          const svg = explainView(explain);
           assert.ok(svg.getAttribute('aria-label').length > 10, `${kind} ${level}`);
         }
       }

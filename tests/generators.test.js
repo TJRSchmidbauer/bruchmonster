@@ -13,10 +13,11 @@ const WIDGET = {
   darstellen: 'strips', erweitern: 'input', kuerzen: 'input', addieren: 'input', subtrahieren: 'input',
   'bruchteil-vom-bruchteil': 'input', 'anteil-von-groesse': 'input', rezept: 'input',
   'teilen-durch-nat': 'input', 'fehler-finden': 'mark', 'regel-entdecken': 'choice',
+  einmaleins: 'input', teilbarkeit: 'choice', ggt: 'input', kgv: 'input',
 };
 const ANSWER = {
   platzieren: 'position', schaetzen: 'position', vergleichen: 'choice', 'fehler-finden': 'marks',
-  'regel-entdecken': 'choice',
+  'regel-entdecken': 'choice', teilbarkeit: 'choice',
 };
 
 function* fracsIn(o) {
@@ -47,6 +48,7 @@ test('KINDS entspricht der Spezifikation', () => {
   assert.deepEqual(KINDS.streifen, ['darstellen', 'erweitern', 'kuerzen', 'addieren', 'subtrahieren', 'bruchteil-vom-bruchteil']);
   assert.deepEqual(KINDS.alltag, ['anteil-von-groesse', 'rezept', 'teilen-durch-nat']);
   assert.deepEqual(KINDS.detektiv, ['fehler-finden', 'regel-entdecken']);
+  assert.deepEqual(KINDS.dojo, ['einmaleins', 'teilbarkeit', 'ggt', 'kgv']);
 });
 
 for (const [world, kind] of ALL) {
@@ -64,14 +66,15 @@ for (const [world, kind] of ALL) {
         assert.equal(t.answer.type, ANSWER[kind] ?? 'frac', ctx);
         assert.equal(t.hints.length, 3, ctx);
         for (const h of t.hints) assert.ok(typeof h === 'string' && h.trim().length > 0, ctx);
-        assert.ok(['strips', 'numberline'].includes(t.explain.type), ctx);
-        for (const f of fracsIn(t)) {
+        if (world !== 'dojo') assert.ok(['strips', 'numberline'].includes(t.explain.type), ctx);
+        else assert.ok(t.explain === null || t.explain.type === 'strips', ctx);
+        for (const f of world === 'dojo' ? [] : fracsIn(t)) {
           assert.ok(f.d >= 1 && f.d <= 60, `${ctx}: Nenner ${f.d}`);
           assert.ok(f.n >= 0 && f.n / f.d <= 12, `${ctx}: Ergebnis ${f.n}/${f.d} > 12`);
         }
         const res = checkAnswer(t, t.answer.value);
         assert.equal(res.correct, true, `${ctx}: Eigenprobe fehlgeschlagen ${JSON.stringify(t.answer)}`);
-        if (t.answer.type === 'frac' && t.answer.accept !== 'between' && t.answer.accept !== 'exact') {
+        if (t.answer.type === 'frac' && t.answer.accept !== 'between' && t.answer.accept !== 'exact' && world !== 'dojo') {
           const text = format(t.answer.value);
           assert.equal(checkAnswer(t, text).correct, true, `${ctx}: String-Eigenprobe ${text}`);
         }
@@ -346,4 +349,123 @@ test('Schwierigkeit: Rückwärts-Anteil liefert das Ganze', () => {
     assert.equal(a.n * w.n * 1, quantity.value * a.d * w.d, `${a.n}/${a.d} von ${w.n}/${w.d} = ${quantity.value}`);
   }
   assert.ok(seen > 50);
+});
+
+
+// ---- Zahlen-Dojo ---------------------------------------------------------------------------------
+const gcd2 = (a, b) => (b ? gcd2(b, a % b) : a);
+const lcm2 = (a, b) => (a / gcd2(a, b)) * b;
+const val = (t) => t.answer.value.n;
+
+test('Dojo: Antworten sind ganze Zahlen, "14/2" zählt nicht als 7', () => {
+  const t = generate('ggt', 1, makeRng(3));
+  const v = val(t);
+  assert.equal(checkAnswer(t, String(v)).correct, true);
+  assert.equal(checkAnswer(t, `${v * 2}/2`).correct, false);
+  assert.equal(checkAnswer(t, String(v + 1)).correct, false);
+  assert.equal(t.widget.data.integer, true);
+});
+
+test('Dojo: einmaleins rechnet richtig und die Stufen unterscheiden sich', () => {
+  const seen = { 1: new Set(), 2: new Set(), 3: new Set() };
+  for (const level of LEVELS) {
+    for (let seed = 1; seed <= 300; seed++) {
+      const t = generate('einmaleins', level, makeRng(seed));
+      const { a, b, c, op } = t.meta;
+      seen[level].add(op);
+      const want = { mul: a * b, div: b, missing: undefined, zehner: undefined, 'zehner-div': undefined, vorteil: a * b * c }[op];
+      if (want !== undefined) assert.equal(val(t), want, t.prompt);
+      if (op === 'mul') assert.ok(t.prompt.includes(`${a} · ${b}`), t.prompt);
+      if (op === 'div') assert.ok(t.prompt.includes(`${a * b} : ${a}`), t.prompt);
+      if (op === 'missing') assert.equal(a * b, Number(t.prompt.match(/= (\d+)/)[1]));
+      if (level === 1) assert.ok([2, 3, 4, 5, 10].includes(a) || op === 'div', `L1 Reihe ${a}`);
+      if (level === 2) assert.ok(a >= 3 && b >= 3 || op === 'div', `L2 ${a} ${b}`);
+      if (level === 3) assert.ok(['zehner', 'zehner-div', 'vorteil'].includes(op), op);
+    }
+  }
+  assert.ok(seen[1].has('mul') && seen[1].has('div') && !seen[1].has('missing'));
+  assert.ok(seen[2].has('missing'));
+  assert.ok(seen[3].has('vorteil') && seen[3].has('zehner'));
+});
+
+test('Dojo: einmaleins Stufe 2 enthält die schweren Aufgaben', () => {
+  const hard = new Set();
+  for (let seed = 1; seed <= 300; seed++) {
+    const t = generate('einmaleins', 2, makeRng(seed));
+    if (t.meta.op === 'mul') hard.add([t.meta.a, t.meta.b].sort().join('x'));
+  }
+  for (const k of ['6x7', '7x8', '6x9', '8x9']) assert.ok(hard.has(k), k);
+});
+
+test('Dojo: teilbarkeit hat genau eine richtige Antwort', () => {
+  const traps = { 6: 0, 9: 0, 12: 0, 10: 0 };
+  for (const level of LEVELS) {
+    for (let seed = 1; seed <= 300; seed++) {
+      const t = generate('teilbarkeit', level, makeRng(seed));
+      const opts = t.widget.data.options.map(Number);
+      assert.equal(new Set(opts).size, 4, t.prompt);
+      const correct = opts[t.answer.value];
+      const { d, n, prime } = t.meta;
+      if (prime) {
+        const isP = (x) => { for (let q = 2; q * q <= x; q++) if (x % q === 0) return false; return x > 1; };
+        assert.deepEqual(opts.map(isP), opts.map((_, i) => i === t.answer.value), t.prompt);
+      } else if (n) {
+        assert.ok(n % correct !== 0 && opts.filter((x) => n % x === 0).length === 3, t.prompt);
+      } else {
+        assert.deepEqual(opts.map((x) => x % d === 0), opts.map((_, i) => i === t.answer.value), `${t.prompt} ${opts}`);
+        if (opts.some((x, i) => i !== t.answer.value && ((d === 6 && x % 3 === 0) || (d === 9 && x % 3 === 0) || (d === 12 && x % 4 === 0) || (d === 10 && x % 5 === 0)))) traps[d]++;
+      }
+      assert.equal(correct, t.meta.correct);
+    }
+  }
+  for (const d of [6, 9, 12, 10]) assert.ok(traps[d] > 20, `Fallen bei ${d}: ${traps[d]}`);
+});
+
+test('Dojo: ggt und kgv stimmen, Stufen steigen an', () => {
+  const max = { ggt: [0, 0, 0], kgv: [0, 0, 0] };
+  for (const kind of ['ggt', 'kgv']) {
+    for (const level of LEVELS) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const t = generate(kind, level, makeRng(seed));
+        const nums = t.meta.nums;
+        const want = kind === 'ggt' ? nums.reduce(gcd2) : nums.reduce(lcm2);
+        assert.equal(val(t), want, `${t.prompt}`);
+        for (const n of nums) assert.ok(t.prompt.includes(String(n)), t.prompt);
+        if (kind === 'ggt') assert.ok(want >= 2, 'ggT 1 wäre langweilig');
+        max[kind][level - 1] = Math.max(max[kind][level - 1], Math.max(...nums));
+        // Der letzte Tipp nennt das Ergebnis.
+        assert.ok(t.hints[2].includes(String(want)), `${t.prompt} -> ${t.hints[2]}`);
+      }
+    }
+  }
+  assert.ok(max.ggt[0] <= 24 && max.ggt[1] > 40 && max.ggt[2] > 100, JSON.stringify(max));
+  assert.ok(max.kgv[0] <= 6 && max.kgv[1] > 10 && max.kgv[2] >= 20, JSON.stringify(max));
+});
+
+test('Dojo: ggt Stufe 3 hat die Kürzen-Aufgabe und die Drei-Zahlen-Falle', () => {
+  let kuerzen = 0; let drei = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const t = generate('ggt', 3, makeRng(seed));
+    if (t.meta.kuerzen) kuerzen++;
+    if (t.meta.nums.length === 3) {
+      drei++;
+      const [a, b, c] = t.meta.nums;
+      assert.ok(gcd2(a, b) > val(t) || gcd2(b, c) > val(t) || gcd2(a, c) > val(t), 'Zwei Zahlen teilen mehr als alle drei');
+    }
+  }
+  assert.ok(kuerzen > 40 && drei > 40, `${kuerzen} ${drei}`);
+});
+
+test('Dojo: kgv Stufe 3 hat Hauptnenner-Aufgaben mit teilerfremden Zählern', () => {
+  let hn = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const t = generate('kgv', 3, makeRng(seed));
+    if (!t.meta.hauptnenner) continue;
+    hn++;
+    const [d1, d2] = t.meta.nums;
+    assert.equal(val(t), lcm2(d1, d2));
+    assert.ok(t.prompt.includes('/'), 'Brüche im Prompt');
+    assert.ok(gcd2(d1, d2) > 1 && val(t) > Math.max(d1, d2));
+  }
+  assert.ok(hn > 60, `${hn}`);
 });
