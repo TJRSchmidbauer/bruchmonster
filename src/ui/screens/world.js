@@ -79,6 +79,7 @@ export function renderWorld(root, params, app) {
     kind = k;
     backLabel.textContent = 'Zur Liste';
     const el = experimentView(k, {
+      rng: app.rng,
       onDone: () => {
         const seen = app.profile.seen ?? [];
         if (!seen.includes(k)) app.setProfile({ ...app.profile, seen: [...seen, k] });

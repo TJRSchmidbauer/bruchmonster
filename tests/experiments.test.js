@@ -41,7 +41,9 @@ test('experimentView: Frage erscheint nach Ausprobieren, danach Regel-Karte, dan
     for (const b of play.querySelectorAll('button')) click(b);
     const opts = [...view.querySelectorAll('.experiment__options .pick')];
     assert.equal(opts.length, EXPERIMENTS[k].question.options.length, k);
-    click(opts[EXPERIMENTS[k].question.correct]);
+    const q = EXPERIMENTS[k].question;
+    click(opts.find((o) => o.getAttribute('data-opt') === String(q.correct)));
+    assert.equal(opts.filter((o) => o.classList.contains('pick--right')).length, 1, `${k}: genau eine richtige`);
     const card = view.querySelector('.regel-karte');
     assert.ok(card, `${k}: Regel-Karte`);
     assert.ok(card.textContent.length > 10);
@@ -57,8 +59,8 @@ test('experimentView: falsche Antwort zeigt trotzdem die Regel; Kenn ich schon u
   const view = experimentView('vergleichen', { onDone: (r) => { done = r; } });
   for (const b of view.querySelectorAll('.experiment__play button')) click(b);
   const opts = [...view.querySelectorAll('.experiment__options .pick')];
-  const wrong = opts.findIndex((_, i) => i !== EXPERIMENTS.vergleichen.question.correct);
-  click(opts[wrong]);
+  const q = EXPERIMENTS.vergleichen.question;
+  click(opts.find((o) => o.getAttribute('data-opt') !== String(q.correct)));
   assert.ok(view.querySelector('.regel-karte'));
   const v2 = experimentView('kuerzen', { onDone: (r) => { done = r; } });
   click([...v2.querySelectorAll('button')].find((b) => /Kenn ich schon/.test(b.textContent)));
@@ -67,4 +69,24 @@ test('experimentView: falsche Antwort zeigt trotzdem die Regel; Kenn ich schon u
 
 test('experimentView: unbekannte Art gibt null', () => {
   assert.equal(experimentView('gibtsnicht', { onDone() {} }), null);
+});
+
+test('experimentView: die richtige Antwort steht an wechselnden Plaetzen, alle Plaetze kommen vor', async () => {
+  const { makeRng } = await import('../src/core/rng.js');
+  for (const k of KINDS) {
+    const q = EXPERIMENTS[k].question;
+    const n = q.options.length;
+    const count = Array(n).fill(0);
+    for (let seed = 1; seed <= 300; seed++) {
+      const view = experimentView(k, { onDone() {}, rng: makeRng(seed * 31 + 5) });
+      for (const b of view.querySelectorAll('.experiment__play button')) click(b);
+      const opts = [...view.querySelectorAll('.experiment__options .pick')];
+      click(opts[0]);
+      const at = opts.findIndex((o) => o.classList.contains('pick--right'));
+      assert.ok(at >= 0, k);
+      assert.equal(opts[at].getAttribute('data-opt'), String(q.correct), `${k}: richtige Antwort markiert`);
+      count[at]++;
+    }
+    for (const c of count) assert.ok(c > 300 / n * 0.7 && c < 300 / n * 1.3, `${k}: ${count}`);
+  }
 });

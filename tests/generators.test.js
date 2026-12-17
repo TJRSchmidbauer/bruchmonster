@@ -486,3 +486,24 @@ test('pickTask wiederholt keine Aufgabe in kurzer Folge (alle Arten, alle Stufen
     }
   }
 });
+
+test('Auswahlaufgaben: richtige Antwort verteilt sich gleichmaessig ueber die Plaetze', async () => {
+  const { KIND_LIST } = await import('../src/core/report.js');
+  const { makeRng } = await import('../src/core/rng.js');
+  const { pickTask, resetRecent } = await import('../src/tasks/generators.js');
+  const stats = new Map(); // Anzahl Optionen -> Zaehler je Platz
+  for (const { kind } of KIND_LIST) for (const level of [1, 2, 3]) for (let s = 1; s <= 150; s++) {
+    resetRecent();
+    const t = pickTask(kind, level, makeRng(s * 7919 + 13));
+    if (t.widget.type !== 'choice') continue;
+    const o = t.widget.data.options;
+    if (o.length < 3 || o.join('') === '<=>') continue; // Vergleichszeichen haben eine feste Reihenfolge
+    const c = stats.get(o.length) ?? stats.set(o.length, Array(o.length).fill(0)).get(o.length);
+    c[t.answer.value]++;
+  }
+  assert.ok(stats.size > 0);
+  for (const [n, c] of stats) {
+    const total = c.reduce((a, b) => a + b, 0);
+    for (const x of c) assert.ok(x > (total / n) * 0.75 && x < (total / n) * 1.25, `${n} Optionen: ${c}`);
+  }
+});

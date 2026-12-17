@@ -5,6 +5,7 @@ import { richText } from './richtext.js';
 import { numberline } from './widgets/numberline.js';
 import { strips, stripsStatic } from './widgets/strips.js';
 import { simplify } from '../core/fractions.js';
+import { shuffle } from '../core/rng.js';
 
 const ALGAE = '#22A866';
 const PUMPKIN = '#FF8A1F';
@@ -567,7 +568,8 @@ const WRONG = [
 const RIGHT = ['Genau so!', 'Treffer! Das Monster ist beeindruckt.'];
 
 // Der ganze Experiment-Bildschirm. onDone({ skipped }) kommt nach der Regel-Karte oder nach "Kenn ich schon".
-export function experimentView(kind, { onDone }) {
+// rng mischt die Antworten, damit die richtige nicht immer an derselben Stelle steht.
+export function experimentView(kind, { onDone, rng = Math.random }) {
   const exp = EXPERIMENTS[kind];
   if (!exp) return null;
   const title = h('h2', { class: 'card__title', tabindex: '-1' }, exp.title);
@@ -576,19 +578,21 @@ export function experimentView(kind, { onDone }) {
   const feedback = h('p', { class: 'experiment__feedback', role: 'status' });
   let answered = false;
 
-  const options = exp.question.options.map((o, i) => h('button', {
-    type: 'button', class: 'pick pick--choice', 'aria-pressed': 'false',
+  const order = shuffle(rng, exp.question.options.map((_, i) => i)); // Anzeigeplatz -> Nummer der Antwort
+  const correctAt = order.indexOf(exp.question.correct);
+  const options = order.map((idx) => [idx, exp.question.options[idx]]).map(([idx, o], i) => h('button', {
+    type: 'button', 'data-opt': String(idx), class: 'pick pick--choice', 'aria-pressed': 'false',
     onclick: () => choose(i),
   }, h('span', { class: 'pick__text' }, richText(o))));
 
   function choose(i) {
     if (answered) return;
     answered = true;
-    const ok = i === exp.question.correct;
+    const ok = i === correctAt;
     options.forEach((b, j) => {
       b.disabled = true;
       b.setAttribute('aria-pressed', String(j === i));
-      if (j === exp.question.correct) b.classList.add('pick--right');
+      if (j === correctAt) b.classList.add('pick--right');
       else if (j === i) b.classList.add('pick--wrong');
     });
     feedback.textContent = ok ? RIGHT[i % RIGHT.length] : WRONG[i % WRONG.length];

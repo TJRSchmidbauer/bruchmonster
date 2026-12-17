@@ -43,11 +43,18 @@ const saveBanner = h('div', { class: 'savebanner', role: 'alert', hidden: true }
   h('p', null, 'Speichern klappt gerade nicht – sichere deinen Spielstand als Datei.'),
   button('Als Datei sichern', { variant: 'primary', onClick: () => { const p = unsaved.get(); if (p) downloadProfile(p); } }));
 
+// Startwert für den Zufall: Uhrzeit, gemischt mit echtem Zufall des Browsers (falls vorhanden).
+function freshSeed() {
+  let r = 0;
+  try { r = crypto.getRandomValues(new Uint32Array(1))[0]; } catch { r = Math.floor(Math.random() * 4294967296); }
+  return (Date.now() ^ r) >>> 0;
+}
+
 const app = {
   store,
   unsaved,
   profile: null,
-  rng: makeRng(Date.now()),
+  rng: makeRng(freshSeed()),
   today() {
     const d = new Date();
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
